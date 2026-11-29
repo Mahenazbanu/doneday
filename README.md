@@ -219,6 +219,12 @@ Focus mode, task breakdown into steps, time/energy-based suggestions,
 recurring tasks, streaks without shame, weekly reflection — the schema
 and structure leave room for these without bloating the MVP.
 
-## License
+## Copyright
 
-MIT.
+Copyright © 2026 Shaikh Mahenazbanu Mustufamiya.
+All rights reserved.
+
+This project and its source code are proprietary.
+No permission is granted to copy, modify, distribute,
+or commercially use this project without prior
+written permission from the copyright holder.
