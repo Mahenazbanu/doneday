@@ -10,7 +10,7 @@
 A lightweight, zero-cost task manager built around one idea:
 **you don't have to do everything — just focus on what matters today.**
 
-Traditional todo apps encourage accumulation. DoneDay encourages a
+Traditional to-do apps encourage accumulation. DoneDay encourages a
 small, honest daily list with a configurable limit, a gentle
 Today/Later split, calm context-aware motivational messages, and a
 proper light/dark theme. No frameworks, no Node.js, no paid APIs,
