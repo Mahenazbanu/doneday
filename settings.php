@@ -48,7 +48,6 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="panel settings-panel">
     <h1>Settings</h1>
-    <p class="muted small">Changes save automatically — no button needed.</p>
     <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
 
     <form id="settings-form" novalidate>
