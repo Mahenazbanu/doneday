@@ -304,7 +304,7 @@ details[open].panel summary::before { transform: rotate(90deg); }
 .choice-custom { display: flex; align-items: center; gap: 6px; }
 .choice-custom input[type="number"] { width: 74px; margin-bottom: 0; }
 .check-row { display: flex; align-items: center; gap: 8px; font-weight: 400; }
-.check-row input { width: auto; margin-bottom: 0; }
+.check-row input { width: auto; margin-bottom: 0; accent-color: var(--accent-strong); cursor: pointer; }
 .account-box { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 8px; }
 
 /* ---------- Footer ---------- */
