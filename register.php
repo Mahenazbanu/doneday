@@ -3,6 +3,12 @@ require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/auth.php';
 
+// Already logged in? Go straight to Today instead of showing this form.
+if (current_user($pdo)) {
+    header('Location: dashboard.php');
+    exit;
+}
+
 $errors = [];
 $old = ['name' => '', 'email' => ''];
 
@@ -19,11 +25,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($old['name'] === '' || mb_strlen($old['name']) > 100) {
         $errors[] = 'Please enter your name (max 100 characters).';
     }
-    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || strlen($old['email']) > 254) {
         $errors[] = 'Please enter a valid email address.';
     }
     if (strlen($password) < 8) {
         $errors[] = 'Password must be at least 8 characters long.';
+    }
+    if (strlen($password) > 72) {
+        $errors[] = 'Password is too long (max 72 characters).';
     }
     if ($password !== $confirm) {
         $errors[] = 'Passwords do not match.';
@@ -34,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $pdo->prepare('SELECT id FROM users WHERE email = ?');
         $stmt->execute([strtolower($old['email'])]);
         if ($stmt->fetch()) {
-            $errors[] = 'An account with that email already exists.';
+            $errors[] = 'An account with this email already exists. Try logging in instead.';
         }
     }
 
@@ -51,9 +60,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: login.php?registered=1');
             exit;
         } catch (PDOException $e) {
-            $pdo->rollBack();
-            error_log('Registration failed: ' . $e->getMessage());
-            $errors[] = 'Something went wrong while creating your account. Please try again.';
+            if ($pdo->inTransaction()) { $pdo->rollBack(); }
+            if ($e->getCode() === '23000') {
+                // Two sign-ups with the same email at the same moment.
+                $errors[] = 'An account with this email already exists. Try logging in instead.';
+            } else {
+                error_log('Registration failed: ' . $e->getMessage());
+                $errors[] = 'Something went wrong while creating your account. Please try again.';
+            }
         }
     }
 }
@@ -88,3 +102,4 @@ require __DIR__ . '/includes/header.php';
     <p class="auth-switch">Already have an account? <a href="login.php">Log in</a></p>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>
+
