@@ -3,6 +3,12 @@ require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/auth.php';
 
+// Already logged in? Go straight to Today instead of showing this form.
+if (current_user($pdo)) {
+    header('Location: dashboard.php');
+    exit;
+}
+
 $error = '';
 $email = '';
 
@@ -28,7 +34,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([strtolower($email)]);
         $user = $stmt->fetch();
 
-        if ($user && password_verify($password, $user['password_hash'])) {
+        // Do the same amount of hashing work whether or not the email exists,
+        // so response time cannot reveal which emails have accounts.
+        if ($user) {
+            $passwordOk = password_verify($password, $user['password_hash']);
+        } else {
+            password_hash($password, PASSWORD_DEFAULT);
+            $passwordOk = false;
+        }
+
+        if ($passwordOk) {
             // Success: clear the throttle, rotate the session id.
             unset($_SESSION['login_attempts'], $_SESSION['login_locked_until']);
             session_regenerate_id(true); // prevent session fixation
@@ -77,3 +92,4 @@ require __DIR__ . '/includes/header.php';
     <p class="auth-switch">New to DoneDay? <a href="register.php">Create an account</a></p>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>
+
