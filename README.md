@@ -134,6 +134,10 @@ Full details, test evidence, and known limitations are in
   session rotation on login; destruction on logout
 - Security headers on every response (nosniff, frame denial, CSP, …)
 - Session-based login throttling (5 attempts → 15-minute lock)
+- Constant-work login check: equal hashing effort whether or not the
+  email exists, so response time cannot reveal registered accounts
+- `session.use_strict_mode` — session ids the server never issued are
+  refused outright
 - `config/`, `includes/`, `database/` blocked from direct web access
 - Friendly user-facing errors; technical details only in `error_log()`
 
@@ -228,3 +232,4 @@ This project and its source code are proprietary.
 No permission is granted to copy, modify, distribute,
 or commercially use this project without prior
 written permission from the copyright holder.
+
