@@ -14,6 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
         'samesite' => 'Lax',  // CSRF mitigation at the cookie level
         'secure'   => $https, // Secure on production HTTPS, off on local XAMPP
     ]);
+    ini_set('session.use_strict_mode', '1'); // refuse session ids the server did not create
     session_start();
 }
 
@@ -50,3 +51,4 @@ function require_login(PDO $pdo) {
         exit;
     }
 }
+
