@@ -11,11 +11,17 @@ claims by reading the referenced files.
 - Passwords are hashed with `password_hash()` (bcrypt, automatic salt and
   cost factor) and verified with `password_verify()` — never stored or
   logged as plain text. (register.php, login.php)
-- Registration enforces: name length, valid email format, password ≥ 8
-  characters, password confirmation match.
+- Registration enforces: name length (≤ 100 chars), valid email format
+  (≤ 254 chars), password length 8–72 characters, password confirmation
+  match.
 - Login uses **one generic error message** ("Incorrect email or
   password.") so the endpoint cannot be used to enumerate which emails
   are registered.
+- Login performs **equal work whether or not the email exists**: a dummy
+  `password_hash()` runs for unknown emails, so response time cannot
+  reveal which addresses have accounts (timing side channel closed).
+- Already-authenticated visitors are redirected away from the
+  login/register pages to the dashboard.
 - On successful login the session id is rotated with
   `session_regenerate_id(true)` — blocks session fixation.
 - Logout clears `$_SESSION`, expires the cookie, and destroys the
@@ -91,6 +97,8 @@ server-side).
   unchanged while production gets the hardened cookie.
 - Session id rotated at login; session destroyed at logout; 30-minute
   default lifetime via PHP defaults.
+- `session.use_strict_mode = 1`: session ids the server never created
+  are refused, closing session-id fixation via crafted cookies.
 - `current_user()` re-fetches the user from the database on each request
   (no stale cached identity).
 - Auth guard (`require_login`) on dashboard, history, settings; the API
@@ -135,3 +143,4 @@ server-side).
   kind. The motivational system is a local file (quotes.js).
 - User data: name, email (login identifier), hashed password, tasks.
   Nothing else is collected or stored.
+
