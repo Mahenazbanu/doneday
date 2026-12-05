@@ -1,5 +1,5 @@
 # Database credentials and environment files
-config/database.php
+#config/database.php
 .env
 .env.*
 !.env.example
